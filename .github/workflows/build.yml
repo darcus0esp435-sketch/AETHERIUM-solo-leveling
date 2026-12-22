@@ -1,5 +1,9 @@
 name: Build and test
 
+concurrency:
+  group: aetherium-solo-leveling-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
