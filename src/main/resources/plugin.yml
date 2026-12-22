@@ -4,3 +4,9 @@ main: com.aetherium.sololeveling.AetheriumSoloLeveling
 api-version: '1.21'
 author: AETHERIUM
 description: Sistema de gemas, evolución y creación de AETHERIUM.
+
+commands:
+  gemas:
+    description: Administra tus cinco ranuras de gemas AETHERIUM.
+    usage: /gemas <ver|equipar|quitar> [1-5]
+    aliases: [gems]
