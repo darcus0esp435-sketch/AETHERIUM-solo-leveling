@@ -38,6 +38,10 @@ public final class GemFusionService {
         if (gems.stream().anyMatch(g -> g.data().level() != inputLevel)) {
             throw new IllegalArgumentException("Las cinco gemas deben tener el mismo nivel");
         }
+        // En la Fusión Tradicional (materiales de nivel 1 a 49) se exige el mismo tipo.
+        if (inputLevel < 50 && gems.stream().anyMatch(g -> g.data().type() != gems.getFirst().data().type())) {
+            throw new IllegalArgumentException("La Fusión Tradicional requiere cinco gemas del mismo tipo");
+        }
 
         // El catalizador VIP agrega +50 puntos porcentuales; el máximo es 100%.
         double finalChance = Math.min(1.0, configuredBaseChance + (vipCatalystPresent ? 0.50 : 0.0));
