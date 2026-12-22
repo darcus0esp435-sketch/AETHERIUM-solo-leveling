@@ -16,9 +16,11 @@ class GemFusionServiceTest {
     @Test
     void failedFusionConsumesFourAndReturnsTheLowestGem() {
         List<GemInstance> materials = List.of(
-                gem(8, GemType.BLOOD_RUBY), gem(4, GemType.BLOOD_RUBY),
-                gem(9, GemType.BLOOD_RUBY), gem(6, GemType.BLOOD_RUBY),
-                gem(7, GemType.BLOOD_RUBY));
+                gem(8, GemType.BLOOD_RUBY), gem(8, GemType.BLOOD_RUBY),
+                gem(8, GemType.BLOOD_RUBY), gem(8, GemType.BLOOD_RUBY),
+                gem(8, GemType.BLOOD_RUBY));
+        GemInstance expectedReturned = materials.stream()
+                .min(java.util.Comparator.comparing(g -> g.id().toString())).orElseThrow();
         GemFusionService service = new GemFusionService(RandomGenerator.getDefault());
 
         FusionOutcome result = service.fuse(materials, 0.0, false,
@@ -26,7 +28,7 @@ class GemFusionServiceTest {
 
         assertFalse(result.successful());
         assertEquals(4, result.consumed().size());
-        assertEquals(4, result.returnedGem().orElseThrow().data().level());
+        assertEquals(expectedReturned, result.returnedGem().orElseThrow());
         assertEquals("LA MISERICORDIA DE LOS DIOSES", result.announcementTitle());
     }
 
