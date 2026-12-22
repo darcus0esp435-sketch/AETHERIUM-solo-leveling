@@ -11,14 +11,15 @@ public record GemInstance(UUID id, GemData data, List<SecondaryBonus> secondaryB
         Objects.requireNonNull(data, "data");
         secondaryBonuses = List.copyOf(Objects.requireNonNull(secondaryBonuses, "secondaryBonuses"));
 
-        int expected = switch (data.level()) {
-            case <= 100 -> 0;
-            case <= 150 -> 1;
-            case <= 200 -> 2;
-            default -> 3;
-        };
+        int level = data.level();
+        int expected;
+        if (level <= 100) expected = 0;
+        else if (level <= 150) expected = 1;
+        else if (level <= 200) expected = 2;
+        else expected = 3;
+
         if (secondaryBonuses.size() != expected) {
-            throw new IllegalArgumentException("Una gema de nivel " + data.level()
+            throw new IllegalArgumentException("Una gema de nivel " + level
                     + " debe tener exactamente " + expected + " bonificaciones secundarias");
         }
     }
