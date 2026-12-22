@@ -1,0 +1,6 @@
+name: AETHERIUM-SoloLeveling
+version: '${version}'
+main: com.aetherium.sololeveling.AetheriumSoloLeveling
+api-version: '1.21'
+author: AETHERIUM
+description: Sistema de gemas, evolución y creación de AETHERIUM.
