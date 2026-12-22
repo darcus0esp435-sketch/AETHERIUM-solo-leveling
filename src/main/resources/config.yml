@@ -1,15 +1,9 @@
-# AETHERIUM Solo Leveling — configuración de drops
-# No se activan drops automáticamente hasta que el administrador defina perfiles.
-# Los pesos son relativos entre sí; no son porcentajes.
-# drop-chance sí es una probabilidad entre 0.0 y 1.0.
-#
-# Por ahora los perfiles automáticos pueden producir gemas hasta nivel 100.
-# Los niveles 101+ requieren configurar y aprobar la tabla de bonificaciones secundarias.
+# AETHERIUM Solo Leveling — configuración de drops y bonificaciones.
+# Los pesos son relativos; no son porcentajes. No se activan perfiles por defecto.
 
 gem-drops:
   profiles: []
-  # Ejemplo de estructura (comentado para no inventar tasas):
-  #
+  # Ejemplo (sin valores activos ni tasas inventadas):
   # profiles:
   #   - entity: ZOMBIE
   #     min-mob-level: 1
@@ -22,3 +16,22 @@ gem-drops:
   #       -1: 1.0
   #        0: 1.0
   #        1: 1.0
+
+# Las gemas 1–100 no tienen bonus secundario.
+# Desde nivel 101, toda gema requiere una tabla que cubra su nivel.
+# Cada bonus tira atributo, rareza y porcentaje de forma independiente.
+# Los nombres de atributo, pesos y rangos deben ser definidos por el administrador.
+gem-bonuses:
+  profiles: []
+  # Ejemplo estructural, deliberadamente comentado:
+  # profiles:
+  #   - min-gem-level: 101
+  #     max-gem-level: 150
+  #     attribute-weights:
+  #       ATRIBUTO_CONFIGURADO: 1.0
+  #     rarity-weights:
+  #       COMMON: 1.0
+  #     percentage-ranges:
+  #       COMMON:
+  #         min: 1
+  #         max: 10
