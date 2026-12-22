@@ -14,12 +14,11 @@ public final class GemBonusGenerator {
         if (gemLevel < 1) throw new IllegalArgumentException("El nivel debe ser >= 1");
         Objects.requireNonNull(independentRoll, "independentRoll");
 
-        int count = switch (gemLevel) {
-            case <= 100 -> 0;
-            case <= 150 -> 1;
-            case <= 200 -> 2;
-            default -> 3;
-        };
+        int count;
+        if (gemLevel <= 100) count = 0;
+        else if (gemLevel <= 150) count = 1;
+        else if (gemLevel <= 200) count = 2;
+        else count = 3;
 
         List<SecondaryBonus> result = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
