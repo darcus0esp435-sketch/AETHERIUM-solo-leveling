@@ -48,8 +48,8 @@ public final class GemFusionService {
         if (random.nextDouble() < finalChance) {
             GemInstance created = Objects.requireNonNull(upgradedGemFactory.apply(gems),
                     "La fábrica debe crear la gema resultante");
-            if (created.data().level() <= inputLevel) {
-                throw new IllegalStateException("La gema resultante debe superar el nivel de los materiales");
+            if (created.data().level() != inputLevel + 1) {
+                throw new IllegalStateException("La fusión debe producir exactamente el siguiente nivel");
             }
             return new FusionOutcome(true, gems, Optional.empty(), Optional.of(created),
                     vipCatalystPresent, "BENDICIÓN DE LA CREACIÓN",
