@@ -37,6 +37,35 @@ El servicio recibe el nivel real del mob y la gema ya generada. No calcula proba
 
 Los anuncios de gemas legendarias/divinas se disparan cuando un jugador recoge la gema, no al generarla. La muerte de mobs ya está conectada: solo genera gemas si la entidad tiene un nivel guardado y existe un perfil para su especie y tramo. Los perfiles se cargan desde `src/main/resources/config.yml` al iniciar el plugin.
 
+## Tablas de bonificaciones secundarias
+
+La progresión aplicada es:
+- Niveles 1–100: sin bonificaciones secundarias.
+- Niveles 101–150 (MASTER): una bonificación.
+- Niveles 151–200 (Trascendental): dos bonificaciones independientes.
+- Nivel 201 en adelante (Ascensión Absoluta): tres bonificaciones independientes.
+
+Cada tirada elige de forma separada el atributo, la rareza y el porcentaje. Los pesos y rangos no tienen valores predeterminados: deben declararse en `gem-bonuses.profiles`. Las tablas pueden cubrir distintos tramos de nivel, pero no pueden superponerse. Si un perfil de drop puede producir una gema superior al nivel 100, el plugin exige que exista una tabla para cada nivel posible; si falta, la configuración se rechaza al iniciar en lugar de inventar bonificaciones.
+
+Ejemplo estructural (no activo y sin valores de balance predeterminados):
+
+```yaml
+gem-bonuses:
+  profiles:
+    - min-gem-level: 101
+      max-gem-level: 150
+      attribute-weights:
+        ATRIBUTO_CONFIGURADO: 1.0
+      rarity-weights:
+        COMMON: 1.0
+      percentage-ranges:
+        COMMON:
+          min: 1
+          max: 10
+```
+
+Los nombres de atributo son claves configurables. Los pesos son relativos, no porcentajes. Cada rareza con peso positivo debe tener un rango de porcentaje explícito entre 1 y 100. La tabla de ejemplo no define un balance oficial. Los cambios de configuración requieren reiniciar el servidor.
+
 ## Integración de niveles de mobs
 
 Los mobs iniciales contemplados son los mobs vanilla de Minecraft. El plugin no asigna niveles arbitrarios por especie: el sistema que cree o escale cada mob debe establecer su nivel real mediante la API:
@@ -64,31 +93,9 @@ plugin.getGemDropService().drop(mob.getLocation(), mobLevel, gemInstance);
 
 La gema no puede superar al mob por más de tres niveles. Las probabilidades de drop, distribución de tipos y distribución de niveles siguen pendientes de balance y no se activan con porcentajes inventados.
 
-El motor de tiradas está disponible para el sistema de mobs mediante `getGemDropRollService().roll(mobLevel, profile, bonusFactory)`. Cada `GemDropProfile` exige que se definan expresamente la probabilidad de caída, los pesos de los diez tipos y los pesos de los desplazamientos de nivel. No incluye una tabla predeterminada. El perfil permite que los mobs de nivel superior tengan una probabilidad de drop mayor, configurando perfiles adecuados por nivel o especie. La fábrica de bonificaciones también se inyecta, para no inventar atributos ni rarezas.
+El motor de tiradas está disponible para el sistema de mobs mediante `getGemDropRollService().roll(mobLevel, profile, bonusFactory)`. Cada `GemDropProfile` exige que se definan expresamente la probabilidad de caída, los pesos de los diez tipos y los pesos de los desplazamientos de nivel. No incluye una tabla predeterminada. El perfil permite que los mobs de nivel superior tengan una probabilidad de drop mayor, configurando perfiles adecuados por nivel o especie. La fábrica de bonificaciones también se inyecta desde las tablas declaradas.
 
-La muerte de mobs ya está conectada al motor. Cuando el sistema de niveles asigna el nivel a una entidad y existe un perfil registrado para su especie y tramo, el listener ejecuta automáticamente las tres tiradas y publica la gema como drop adicional (sin reemplazar el botín vanilla). Ejemplo de integración:
-
-```java
-plugin.getMobLevelService().setLevel(zombie, mobLevel);
-
-GemDropProfile profile = new GemDropProfile(
-    configuredDropChance,
-    configuredGemTypeWeights,
-    configuredGemLevelOffsetWeights
-);
-
-plugin.getGemDropProfileRegistry().register(
-    EntityType.ZOMBIE,
-    minimumLevel,
-    maximumLevel,
-    profile,
-    bonusFactory
-);
-```
-
-El ejemplo usa valores suministrados por la configuración del servidor; no fija porcentajes ni tablas de tipos. Se pueden registrar perfiles separados por especie y tramo de nivel. Si falta nivel o perfil, no se genera un drop de gema. Los cambios de `config.yml` requieren reiniciar el servidor para volver a cargar los perfiles.
-
-
+La muerte de mobs ya está conectada al motor. Cuando el sistema de niveles asigna el nivel a una entidad y existe un perfil registrado para su especie y tramo, el listener ejecuta automáticamente las tres tiradas y publica la gema como drop adicional (sin reemplazar el botín vanilla). Si falta nivel, perfil de drop o tabla de bonificaciones necesaria, no se genera una gema.
 
 ## Compilar
 
@@ -110,6 +117,7 @@ src/main/java/com/aetherium/sololeveling/
     GemType.java
     ...
 src/main/resources/
+  config.yml
   plugin.yml
 docs/
   SISTEMA-DE-GEMAS.md
