@@ -7,6 +7,8 @@ import com.aetherium.sololeveling.gems.GemLoadoutService;
 import com.aetherium.sololeveling.gems.GemCommand;
 import com.aetherium.sololeveling.gems.GemDropService;
 import com.aetherium.sololeveling.gems.GemDropRollService;
+import com.aetherium.sololeveling.gems.GemDropProfileRegistry;
+import com.aetherium.sololeveling.gems.GemMobDeathListener;
 import com.aetherium.sololeveling.gems.GemPickupListener;
 import com.aetherium.sololeveling.gems.MobLevelService;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -23,6 +25,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
     private GemDropService gemDropService;
     private MobLevelService mobLevelService;
     private GemDropRollService gemDropRollService;
+    private GemDropProfileRegistry gemDropProfileRegistry;
 
     @Override
     public void onEnable() {
@@ -35,6 +38,9 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         this.gemDropService = new GemDropService(gemItemService, gemAnnouncementService);
         this.mobLevelService = new MobLevelService(this);
         this.gemDropRollService = new GemDropRollService(RandomGenerator.getDefault());
+        this.gemDropProfileRegistry = new GemDropProfileRegistry();
+        getServer().getPluginManager().registerEvents(new GemMobDeathListener(
+                mobLevelService, gemDropProfileRegistry, gemDropRollService, gemDropService), this);
         getServer().getPluginManager().registerEvents(
                 new GemPickupListener(gemItemService, gemAnnouncementService), this);
 
@@ -60,6 +66,8 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         gemDropService = null;
         mobLevelService = null;
         gemDropRollService = null;
+        if (gemDropProfileRegistry != null) gemDropProfileRegistry.clear();
+        gemDropProfileRegistry = null;
         if (instance == this) {
             instance = null;
         }
@@ -95,5 +103,9 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
 
     public GemDropRollService getGemDropRollService() {
         return gemDropRollService;
+    }
+
+    public GemDropProfileRegistry getGemDropProfileRegistry() {
+        return gemDropProfileRegistry;
     }
 }
