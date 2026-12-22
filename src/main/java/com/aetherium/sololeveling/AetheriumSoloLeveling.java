@@ -1,6 +1,9 @@
 package com.aetherium.sololeveling;
 
 import com.aetherium.sololeveling.gems.GemAnnouncementService;
+import com.aetherium.sololeveling.gems.GemBonusConfigLoader;
+import com.aetherium.sololeveling.gems.GemBonusProfileRegistry;
+import com.aetherium.sololeveling.gems.GemBonusRollService;
 import com.aetherium.sololeveling.gems.GemFusionService;
 import com.aetherium.sololeveling.gems.GemItemService;
 import com.aetherium.sololeveling.gems.GemLoadoutService;
@@ -27,6 +30,8 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
     private MobLevelService mobLevelService;
     private GemDropRollService gemDropRollService;
     private GemDropProfileRegistry gemDropProfileRegistry;
+    private GemBonusRollService gemBonusRollService;
+    private GemBonusProfileRegistry gemBonusProfileRegistry;
 
     @Override
     public void onEnable() {
@@ -40,9 +45,16 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         this.mobLevelService = new MobLevelService(this);
         this.gemDropRollService = new GemDropRollService(RandomGenerator.getDefault());
         this.gemDropProfileRegistry = new GemDropProfileRegistry();
+        this.gemBonusRollService = new GemBonusRollService(RandomGenerator.getDefault());
+        this.gemBonusProfileRegistry = new GemBonusProfileRegistry();
         saveDefaultConfig();
-        int loadedDropProfiles = new GemDropConfigLoader(this).loadInto(gemDropProfileRegistry);
+
+        int loadedBonusProfiles = new GemBonusConfigLoader(this).loadInto(gemBonusProfileRegistry);
+        int loadedDropProfiles = new GemDropConfigLoader(this).loadInto(
+                gemDropProfileRegistry, gemBonusProfileRegistry, gemBonusRollService);
+        getLogger().info("Tablas de bonificaciones cargadas: " + loadedBonusProfiles);
         getLogger().info("Perfiles de drops de gemas cargados: " + loadedDropProfiles);
+
         getServer().getPluginManager().registerEvents(new GemMobDeathListener(
                 mobLevelService, gemDropProfileRegistry, gemDropRollService, gemDropService), this);
         getServer().getPluginManager().registerEvents(
@@ -70,46 +82,23 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         gemDropService = null;
         mobLevelService = null;
         gemDropRollService = null;
+        gemBonusRollService = null;
         if (gemDropProfileRegistry != null) gemDropProfileRegistry.clear();
+        if (gemBonusProfileRegistry != null) gemBonusProfileRegistry.clear();
         gemDropProfileRegistry = null;
-        if (instance == this) {
-            instance = null;
-        }
+        gemBonusProfileRegistry = null;
+        if (instance == this) instance = null;
     }
 
-    public static AetheriumSoloLeveling getInstance() {
-        return instance;
-    }
-
-    public GemAnnouncementService getGemAnnouncementService() {
-        return gemAnnouncementService;
-    }
-
-    public GemFusionService getGemFusionService() {
-        return gemFusionService;
-    }
-
-    public GemItemService getGemItemService() {
-        return gemItemService;
-    }
-
-    public GemLoadoutService getGemLoadoutService() {
-        return gemLoadoutService;
-    }
-
-    public GemDropService getGemDropService() {
-        return gemDropService;
-    }
-
-    public MobLevelService getMobLevelService() {
-        return mobLevelService;
-    }
-
-    public GemDropRollService getGemDropRollService() {
-        return gemDropRollService;
-    }
-
-    public GemDropProfileRegistry getGemDropProfileRegistry() {
-        return gemDropProfileRegistry;
-    }
+    public static AetheriumSoloLeveling getInstance() { return instance; }
+    public GemAnnouncementService getGemAnnouncementService() { return gemAnnouncementService; }
+    public GemFusionService getGemFusionService() { return gemFusionService; }
+    public GemItemService getGemItemService() { return gemItemService; }
+    public GemLoadoutService getGemLoadoutService() { return gemLoadoutService; }
+    public GemDropService getGemDropService() { return gemDropService; }
+    public MobLevelService getMobLevelService() { return mobLevelService; }
+    public GemDropRollService getGemDropRollService() { return gemDropRollService; }
+    public GemDropProfileRegistry getGemDropProfileRegistry() { return gemDropProfileRegistry; }
+    public GemBonusRollService getGemBonusRollService() { return gemBonusRollService; }
+    public GemBonusProfileRegistry getGemBonusProfileRegistry() { return gemBonusProfileRegistry; }
 }
