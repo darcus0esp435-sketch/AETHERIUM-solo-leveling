@@ -66,6 +66,29 @@ La gema no puede superar al mob por más de tres niveles. Las probabilidades de 
 
 El motor de tiradas está disponible para el sistema de mobs mediante `getGemDropRollService().roll(mobLevel, profile, bonusFactory)`. Cada `GemDropProfile` exige que se definan expresamente la probabilidad de caída, los pesos de los diez tipos y los pesos de los desplazamientos de nivel. No incluye una tabla predeterminada. El perfil permite que los mobs de nivel superior tengan una probabilidad de drop mayor, configurando perfiles adecuados por nivel o especie. La fábrica de bonificaciones también se inyecta, para no inventar atributos ni rarezas.
 
+La muerte de mobs ya está conectada al motor. Cuando el sistema de niveles asigna el nivel a una entidad y existe un perfil registrado para su especie y tramo, el listener ejecuta automáticamente las tres tiradas y publica la gema como drop adicional (sin reemplazar el botín vanilla). Ejemplo de integración:
+
+```java
+plugin.getMobLevelService().setLevel(zombie, mobLevel);
+
+GemDropProfile profile = new GemDropProfile(
+    configuredDropChance,
+    configuredGemTypeWeights,
+    configuredGemLevelOffsetWeights
+);
+
+plugin.getGemDropProfileRegistry().register(
+    EntityType.ZOMBIE,
+    minimumLevel,
+    maximumLevel,
+    profile,
+    bonusFactory
+);
+```
+
+El ejemplo usa valores suministrados por la configuración del servidor; no fija porcentajes ni tablas de tipos. Se pueden registrar perfiles separados por especie y tramo de nivel. Si falta nivel o perfil, no se genera un drop de gema.
+
+
 
 ## Compilar
 
