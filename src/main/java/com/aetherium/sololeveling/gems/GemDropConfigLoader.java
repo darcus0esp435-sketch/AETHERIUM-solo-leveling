@@ -1,7 +1,6 @@
 package com.aetherium.sololeveling.gems;
 
 import com.aetherium.sololeveling.AetheriumSoloLeveling;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
 
 import java.util.EnumMap;
@@ -10,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Carga perfiles de drop definidos explícitamente en config.yml. */
+/** Carga perfiles de drop y exige tablas de bonus para todo nivel de gema superior a 100. */
 public final class GemDropConfigLoader {
     private final AetheriumSoloLeveling plugin;
 
@@ -18,8 +17,13 @@ public final class GemDropConfigLoader {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
     }
 
-    public int loadInto(GemDropProfileRegistry registry) {
+    public int loadInto(
+            GemDropProfileRegistry registry,
+            GemBonusProfileRegistry bonusProfiles,
+            GemBonusRollService bonusRollService) {
         Objects.requireNonNull(registry, "registry");
+        Objects.requireNonNull(bonusProfiles, "bonusProfiles");
+        Objects.requireNonNull(bonusRollService, "bonusRollService");
         registry.clear();
 
         List<Map<?, ?>> configuredProfiles = plugin.getConfig().getMapList("gem-drops.profiles");
@@ -54,15 +58,21 @@ public final class GemDropConfigLoader {
                 }
 
                 GemDropProfile profile = new GemDropProfile(dropChance, typeWeights, offsets);
+                int smallestOffset = offsets.keySet().stream().filter(value -> value < 0)
+                        .mapToInt(Integer::intValue).min().orElse(0);
                 int largestOffset = offsets.keySet().stream().filter(value -> value > 0)
                         .mapToInt(Integer::intValue).max().orElse(0);
-                if (maximumLevel + largestOffset > 100) {
-                    throw new IllegalArgumentException(
-                            "Por ahora los perfiles automáticos deben producir gemas hasta nivel 100; "
-                                    + "los perfiles de nivel superior necesitan la tabla de bonificaciones secundarias");
+                int minimumGemLevel = Math.max(1, minimumLevel + smallestOffset);
+                int maximumGemLevel = maximumLevel + largestOffset;
+                int requiredBonusMinimum = Math.max(101, minimumGemLevel);
+                if (requiredBonusMinimum <= maximumGemLevel
+                        && !bonusProfiles.covers(requiredBonusMinimum, maximumGemLevel)) {
+                    throw new IllegalArgumentException("Falta una tabla de bonificaciones secundaria para todos los niveles "
+                            + requiredBonusMinimum + "–" + maximumGemLevel);
                 }
 
-                registry.register(entityType, minimumLevel, maximumLevel, profile, ignored -> List.of());
+                registry.register(entityType, minimumLevel, maximumLevel, profile,
+                        gemLevel -> bonusRollService.generateForLevel(gemLevel, bonusProfiles));
                 loaded++;
             } catch (RuntimeException exception) {
                 throw new IllegalArgumentException("Perfil de drop inválido en " + prefix + ": "
@@ -82,13 +92,14 @@ public final class GemDropConfigLoader {
 
     private static int requiredInteger(Map<?, ?> map, String key) {
         Object value = map.get(key);
-        if (!(value instanceof Number number)) throw new IllegalArgumentException(key + " debe ser entero");
+        if (!(value instanceof Number number) || number.doubleValue() != number.intValue()) {
+            throw new IllegalArgumentException(key + " debe ser entero");
+        }
         return number.intValue();
     }
 
     private static double requiredNumber(Map<?, ?> map, String key) {
-        Object value = map.get(key);
-        return asDouble(value, key);
+        return asDouble(map.get(key), key);
     }
 
     private static double asDouble(Object value, String field) {
