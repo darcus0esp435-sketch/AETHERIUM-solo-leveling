@@ -3,6 +3,8 @@ package com.aetherium.sololeveling;
 import com.aetherium.sololeveling.gems.GemAnnouncementService;
 import com.aetherium.sololeveling.gems.GemFusionService;
 import com.aetherium.sololeveling.gems.GemItemService;
+import com.aetherium.sololeveling.gems.GemLoadoutService;
+import com.aetherium.sololeveling.gems.GemCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.random.RandomGenerator;
@@ -13,6 +15,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
     private GemAnnouncementService gemAnnouncementService;
     private GemFusionService gemFusionService;
     private GemItemService gemItemService;
+    private GemLoadoutService gemLoadoutService;
 
     @Override
     public void onEnable() {
@@ -21,6 +24,15 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         this.gemAnnouncementService = new GemAnnouncementService();
         this.gemFusionService = new GemFusionService(RandomGenerator.getDefault());
         this.gemItemService = new GemItemService(this);
+        this.gemLoadoutService = new GemLoadoutService(this, gemItemService);
+
+        GemCommand gemCommand = new GemCommand(gemLoadoutService);
+        if (getCommand("gemas") != null) {
+            getCommand("gemas").setExecutor(gemCommand);
+            getCommand("gemas").setTabCompleter(gemCommand);
+        } else {
+            getLogger().severe("El comando gemas no está declarado en plugin.yml");
+        }
 
         getLogger().info("AETHERIUM Solo Leveling iniciado.");
         getLogger().info("Servicios del sistema de gemas cargados.");
@@ -32,6 +44,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         gemAnnouncementService = null;
         gemFusionService = null;
         gemItemService = null;
+        gemLoadoutService = null;
         if (instance == this) {
             instance = null;
         }
@@ -51,5 +64,9 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
 
     public GemItemService getGemItemService() {
         return gemItemService;
+    }
+
+    public GemLoadoutService getGemLoadoutService() {
+        return gemLoadoutService;
     }
 }
