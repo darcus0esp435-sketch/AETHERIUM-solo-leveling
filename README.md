@@ -37,6 +37,33 @@ El servicio recibe el nivel real del mob y la gema ya generada. No calcula proba
 
 Los anuncios de gemas legendarias/divinas se disparan cuando un jugador recoge la gema, no al generarla. La integración automática con muertes de mobs queda pendiente hasta conectar la fuente real de niveles de AETHERIUM.
 
+## Integración de niveles de mobs
+
+Los mobs iniciales contemplados son los mobs vanilla de Minecraft. El plugin no asigna niveles arbitrarios por especie: el sistema que cree o escale cada mob debe establecer su nivel real mediante la API:
+
+```java
+AetheriumSoloLeveling plugin = AetheriumSoloLeveling.getInstance();
+plugin.getMobLevelService().setLevel(mob, 25);
+```
+
+El nivel se guarda en el `PersistentDataContainer` de la entidad y sobrevive a reinicios mientras la entidad conserve sus datos. Para consultar el nivel:
+
+```java
+var level = plugin.getMobLevelService().getLevel(mob);
+if (level.isPresent()) {
+    int mobLevel = level.getAsInt();
+    // El sistema de recompensas puede decidir sus tiradas con este nivel.
+}
+```
+
+Si una entidad no tiene nivel asignado, se considera **sin nivel conocido** y no debe generar drops de gemas por una suposición. Cuando el sistema de mobs confirme las tres tiradas (si cae, tipo y nivel de gema), puede publicar el objeto con:
+
+```java
+plugin.getGemDropService().drop(mob.getLocation(), mobLevel, gemInstance);
+```
+
+La gema no puede superar al mob por más de tres niveles. Las probabilidades de drop, distribución de tipos y distribución de niveles siguen pendientes de balance y no se activan con porcentajes inventados.
+
 ## Compilar
 
 Se requiere JDK 21 y Gradle instalado:
