@@ -35,7 +35,7 @@ plugin.getGemDropService().drop(location, mobLevel, gemInstance);
 
 El servicio recibe el nivel real del mob y la gema ya generada. No calcula probabilidades ni inventa niveles: la tirada de drop, el tipo y el nivel de la gema deben proceder del sistema de progresión que los controle. Si la gema supera el nivel del mob, publica el anuncio mundial **HALLAZGO EXTRAORDINARIO**. El objeto queda en el suelo sin propietario, con recogida inmediata y sin prioridad para quien mató al mob.
 
-Los anuncios de gemas legendarias/divinas se disparan cuando un jugador recoge la gema, no al generarla. La integración automática con muertes de mobs queda pendiente hasta conectar la fuente real de niveles de AETHERIUM.
+Los anuncios de gemas legendarias/divinas se disparan cuando un jugador recoge la gema, no al generarla. La muerte de mobs ya está conectada: solo genera gemas si la entidad tiene un nivel guardado y existe un perfil para su especie y tramo. Los perfiles se cargan desde `src/main/resources/config.yml` al iniciar el plugin.
 
 ## Integración de niveles de mobs
 
@@ -86,7 +86,7 @@ plugin.getGemDropProfileRegistry().register(
 );
 ```
 
-El ejemplo usa valores suministrados por la configuración del servidor; no fija porcentajes ni tablas de tipos. Se pueden registrar perfiles separados por especie y tramo de nivel. Si falta nivel o perfil, no se genera un drop de gema.
+El ejemplo usa valores suministrados por la configuración del servidor; no fija porcentajes ni tablas de tipos. Se pueden registrar perfiles separados por especie y tramo de nivel. Si falta nivel o perfil, no se genera un drop de gema. Los cambios de `config.yml` requieren reiniciar el servidor para volver a cargar los perfiles.
 
 
 
