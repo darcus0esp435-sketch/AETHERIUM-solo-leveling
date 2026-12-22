@@ -7,6 +7,7 @@ import com.aetherium.sololeveling.gems.GemLoadoutService;
 import com.aetherium.sololeveling.gems.GemCommand;
 import com.aetherium.sololeveling.gems.GemDropService;
 import com.aetherium.sololeveling.gems.GemPickupListener;
+import com.aetherium.sololeveling.gems.MobLevelService;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.random.RandomGenerator;
@@ -19,6 +20,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
     private GemItemService gemItemService;
     private GemLoadoutService gemLoadoutService;
     private GemDropService gemDropService;
+    private MobLevelService mobLevelService;
 
     @Override
     public void onEnable() {
@@ -29,6 +31,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         this.gemItemService = new GemItemService(this);
         this.gemLoadoutService = new GemLoadoutService(this, gemItemService);
         this.gemDropService = new GemDropService(gemItemService, gemAnnouncementService);
+        this.mobLevelService = new MobLevelService(this);
         getServer().getPluginManager().registerEvents(
                 new GemPickupListener(gemItemService, gemAnnouncementService), this);
 
@@ -52,6 +55,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         gemItemService = null;
         gemLoadoutService = null;
         gemDropService = null;
+        mobLevelService = null;
         if (instance == this) {
             instance = null;
         }
@@ -75,5 +79,13 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
 
     public GemLoadoutService getGemLoadoutService() {
         return gemLoadoutService;
+    }
+
+    public GemDropService getGemDropService() {
+        return gemDropService;
+    }
+
+    public MobLevelService getMobLevelService() {
+        return mobLevelService;
     }
 }
