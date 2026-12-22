@@ -8,6 +8,7 @@ import com.aetherium.sololeveling.gems.GemCommand;
 import com.aetherium.sololeveling.gems.GemDropService;
 import com.aetherium.sololeveling.gems.GemDropRollService;
 import com.aetherium.sololeveling.gems.GemDropProfileRegistry;
+import com.aetherium.sololeveling.gems.GemDropConfigLoader;
 import com.aetherium.sololeveling.gems.GemMobDeathListener;
 import com.aetherium.sololeveling.gems.GemPickupListener;
 import com.aetherium.sololeveling.gems.MobLevelService;
@@ -39,6 +40,9 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         this.mobLevelService = new MobLevelService(this);
         this.gemDropRollService = new GemDropRollService(RandomGenerator.getDefault());
         this.gemDropProfileRegistry = new GemDropProfileRegistry();
+        saveDefaultConfig();
+        int loadedDropProfiles = new GemDropConfigLoader(this).loadInto(gemDropProfileRegistry);
+        getLogger().info("Perfiles de drops de gemas cargados: " + loadedDropProfiles);
         getServer().getPluginManager().registerEvents(new GemMobDeathListener(
                 mobLevelService, gemDropProfileRegistry, gemDropRollService, gemDropService), this);
         getServer().getPluginManager().registerEvents(
