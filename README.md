@@ -1,69 +1,57 @@
 # AETHERIUM — Solo Leveling
 
-Proyecto de desarrollo del sistema de progresión, gemas y fusiones de AETHERIUM.
+Plugin de Minecraft para Paper 1.21, desarrollado desde una base nueva. El proyecto utiliza Java 21 y Gradle.
 
-> **Estado inicial:** documentación de reglas aprobadas. La implementación debe integrarse sobre el código fuente auténtico del mod; este documento no sustituye las clases originales ni modifica un JAR compilado.
+## Estado del proyecto
 
-## 1. Gemas y bonificaciones
+- Plataforma: Paper API 1.21.
+- Lenguaje: Java 21.
+- Build: Gradle.
+- Clase principal: `com.aetherium.sololeveling.AetheriumSoloLeveling`.
+- Desarrollo actual: núcleo del sistema de gemas, bonificaciones, anuncios y fusión.
 
-- Cada gema puede tener dos bonificaciones secundarias.
-- Las dos bonificaciones se generan de forma independiente: pueden corresponder a atributos distintos y tener rarezas diferentes.
-- Se permiten combinaciones extraordinarias para que cada gema pueda ser única.
-- Los anuncios especiales se emiten mundialmente cada vez que se obtiene una gema que cumpla la condición.
+## Sistemas planificados
 
-## 2. Hallazgo extraordinario
+- Diez tipos iniciales de gemas para beneficios del jugador.
+- Cinco ranuras de gemas, sin repetir tipo.
+- Cinco etapas de progresión: Tradicional, Avanzada, MASTER, Trascendental y Ascensión Absoluta.
+- Bonificaciones secundarias independientes con rarezas Normal, Rara, Épica, Legendaria y Divina.
+- Drops independientes por mob y avisos mundiales de hallazgos extraordinarios.
+- Fusión de cinco gemas, catalizador VIP y conservación de la gema de menor nivel en caso de fallo.
+- Persistencia de objetos y desbloqueos, protección contra duplicación y validación del lado servidor.
 
-**HALLAZGO EXTRAORDINARIO**
+## Reglas aprobadas y pendientes
 
-> ¡Los dioses han sonreído! Un monstruo ha dejado caer una gema superior a su propio nivel.
+La especificación detallada está en [docs/SISTEMA-DE-GEMAS.md](docs/SISTEMA-DE-GEMAS.md). Los porcentajes de drop, probabilidades de rareza, balance de atributos y tasas de éxito que aún no fueron definidos deben permanecer configurables o pendientes; no se inventarán como reglas definitivas.
 
-Firma: **— El Arquitecto de AETHERIUM**
+## Compilar
 
-## 3. Gema legendaria
+Se requiere JDK 21 y Gradle instalado:
 
-**✧ EL MILAGRO DE LA CREACIÓN ✧**
+```bash
+gradle clean build
+```
 
-Se activa cuando una gema obtiene **2 o 3 bonificaciones secundarias Legendarias**, cada una con un valor entre **31 % y 40 %**.
+El JAR se genera en `build/libs/`.
 
-El anuncio mundial incluye el jugador, el nombre y nivel de la gema y todas las bonificaciones secundarias con sus valores. Se muestra cada vez que se obtiene una gema que cumpla la condición.
+## Estructura
 
-## 4. Gema divina
+```
+src/main/java/com/aetherium/sololeveling/
+  AetheriumSoloLeveling.java
+  gems/
+    GemData.java
+    GemType.java
+    ...
+src/main/resources/
+  plugin.yml
+docs/
+  SISTEMA-DE-GEMAS.md
+```
 
-**✧ EL APOGEO DE LOS DIOSES ✧**
+## Principios técnicos
 
-Se activa cuando una gema es de **nivel 201 o superior** y posee **2 o 3 bonificaciones secundarias Divinas**.
-
-El anuncio mundial incluye el jugador, el nombre y nivel de la gema y todas las bonificaciones secundarias con sus valores. Se muestra cada vez que se obtiene una gema que cumpla la condición. Es independiente de **EL MILAGRO DE LA CREACIÓN**.
-
-## 5. Fusión de gemas — reglas aprobadas para 0.8.0
-
-- Una fusión utiliza cinco gemas participantes.
-- Si falla, se destruyen cuatro gemas y se devuelve siempre una: la gema de menor nivel.
-- Si tiene éxito, se entrega una sola gema de nivel superior.
-- Se permite como máximo un catalizador VIP por fusión.
-- La devolución de la gema de menor nivel en caso de fallo es intencional y debe explicarse claramente para que no parezca un error.
-
-**Fallo — LA MISERICORDIA DE LOS DIOSES**
-
-El mensaje debe explicar que la fusión falló, que cuatro gemas se perdieron y que se conservó la gema de menor nivel por misericordia divina.
-
-**Éxito — BENDICIÓN DE LA CREACIÓN**
-
-El mensaje debe anunciar el éxito e identificar la gema obtenida y su nivel.
-
-## 6. Criterios técnicos
-
-1. Preservar las funciones existentes del mod.
-2. No editar ni reconstruir un JAR binario como sustituto del código fuente.
-3. Integrar la lógica en las clases y eventos reales del proyecto, respetando su arquitectura y versión de Minecraft/Fabric.
-4. Validar en servidor la generación, fusión, consumo de gemas y anuncios para evitar duplicaciones o resultados manipulados por el cliente.
-5. Probar límites de rareza y nivel, cantidades consumidas/devueltas y uso del catalizador VIP.
-6. No declarar una compilación correcta hasta ejecutar el build sobre el proyecto fuente completo.
-
-## 7. Requisito para implementar y compilar
-
-Al iniciar este trabajo, el repositorio no contenía archivos de proyecto ni código fuente. Para implementar los sistemas sin inventar clases, dependencias ni formatos de datos, hace falta incorporar el **código fuente auténtico de la versión 0.7.0** (proyecto completo, no solamente el JAR). Con esa base se integrarán las reglas aprobadas y se preparará la versión 0.8.0.
-
-## Historial
-
-- Documento inicial: reglas aprobadas para gemas, anuncios especiales y fusiones.
+1. La lógica que afecta inventarios, drops y fusiones debe validarse en el servidor.
+2. Los objetos de gema deben identificarse con metadatos persistentes, no solo por su nombre o lore.
+3. Las operaciones de fusión deben ser atómicas: validar primero, consumir después.
+4. No declarar una compilación correcta sin ejecutar y verificar el build.
