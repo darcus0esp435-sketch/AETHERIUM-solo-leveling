@@ -13,9 +13,9 @@ class GemDropProfileRegistryTest {
     void resolvesProfilesByMobSpeciesAndLevelRange() {
         GemDropProfileRegistry registry = new GemDropProfileRegistry();
         GemDropProfile low = new GemDropProfile(
-                0.10, Map.of(GemType.BLOOD_RUBY, 1.0), Map.of(0, 1.0));
+                0.0, Map.of(GemType.BLOOD_RUBY, 1.0), Map.of(0, 1.0));
         GemDropProfile high = new GemDropProfile(
-                0.25, Map.of(GemType.VITAL_EMERALD, 1.0), Map.of(0, 1.0));
+                0.0, Map.of(GemType.VITAL_EMERALD, 1.0), Map.of(0, 1.0));
 
         registry.register(EntityType.ZOMBIE, 1, 50, low, ignored -> List.of());
         registry.register(EntityType.ZOMBIE, 51, 100, high, ignored -> List.of());
