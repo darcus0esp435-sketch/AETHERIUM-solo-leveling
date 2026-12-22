@@ -5,20 +5,22 @@ import org.bukkit.ChatColor;
 
 import java.util.List;
 
-/** Anuncios mundiales disparados cuando un jugador obtiene una gema. */
+/** Anuncios mundiales disparados por drops y obtención de gemas. */
 public final class GemAnnouncementService {
     private static final String SIGNATURE = ChatColor.DARK_GRAY + "— El Arquitecto de AETHERIUM";
 
-    public void announceDrop(String playerName, GemInstance gem, int sourceMobLevel) {
+    /** Se anuncia el hallazgo al producirse el drop, sin reservarlo para quien mató al mob. */
+    public void announceDrop(GemInstance gem, int sourceMobLevel) {
         if (gem.data().level() <= sourceMobLevel) return;
 
         Bukkit.broadcastMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "HALLAZGO EXTRAORDINARIO");
         Bukkit.broadcastMessage(ChatColor.YELLOW
                 + "¡Los dioses han sonreído! Un monstruo ha dejado caer una gema superior a su propio nivel.");
-        Bukkit.broadcastMessage(ChatColor.WHITE + playerName + " obtuvo " + gem.displayName() + ".");
+        Bukkit.broadcastMessage(ChatColor.WHITE + gem.displayName() + " ha aparecido en el mundo.");
         Bukkit.broadcastMessage(SIGNATURE);
     }
 
+    /** Se llama cuando un jugador recoge la gema; los anuncios especiales son repetibles. */
     public void announceObtained(String playerName, GemInstance gem) {
         long legendary = gem.secondaryBonuses().stream()
                 .filter(b -> b.rarity() == BonusRarity.LEGENDARY).count();
