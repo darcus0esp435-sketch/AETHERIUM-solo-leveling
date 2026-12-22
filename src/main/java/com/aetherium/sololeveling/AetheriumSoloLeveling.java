@@ -5,6 +5,8 @@ import com.aetherium.sololeveling.gems.GemFusionService;
 import com.aetherium.sololeveling.gems.GemItemService;
 import com.aetherium.sololeveling.gems.GemLoadoutService;
 import com.aetherium.sololeveling.gems.GemCommand;
+import com.aetherium.sololeveling.gems.GemDropService;
+import com.aetherium.sololeveling.gems.GemPickupListener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.random.RandomGenerator;
@@ -16,6 +18,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
     private GemFusionService gemFusionService;
     private GemItemService gemItemService;
     private GemLoadoutService gemLoadoutService;
+    private GemDropService gemDropService;
 
     @Override
     public void onEnable() {
@@ -25,6 +28,9 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         this.gemFusionService = new GemFusionService(RandomGenerator.getDefault());
         this.gemItemService = new GemItemService(this);
         this.gemLoadoutService = new GemLoadoutService(this, gemItemService);
+        this.gemDropService = new GemDropService(gemItemService, gemAnnouncementService);
+        getServer().getPluginManager().registerEvents(
+                new GemPickupListener(gemItemService, gemAnnouncementService), this);
 
         GemCommand gemCommand = new GemCommand(gemLoadoutService);
         if (getCommand("gemas") != null) {
@@ -45,6 +51,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         gemFusionService = null;
         gemItemService = null;
         gemLoadoutService = null;
+        gemDropService = null;
         if (instance == this) {
             instance = null;
         }
