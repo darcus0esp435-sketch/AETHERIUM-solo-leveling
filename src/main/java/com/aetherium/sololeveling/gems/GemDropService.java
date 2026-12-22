@@ -2,7 +2,6 @@ package com.aetherium.sololeveling.gems;
 
 import org.bukkit.Location;
 import org.bukkit.entity.Item;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.Objects;
 
@@ -28,6 +27,10 @@ public final class GemDropService {
         Objects.requireNonNull(gem, "gem");
         if (sourceMobLevel < 1) {
             throw new IllegalArgumentException("El nivel del mob debe ser >= 1");
+        }
+
+        if (gem.data().level() > sourceMobLevel + 3) {
+            throw new IllegalArgumentException("Una gema no puede superar al mob por más de tres niveles");
         }
 
         Item item = location.getWorld().dropItemNaturally(location, gemItems.createItem(gem));
