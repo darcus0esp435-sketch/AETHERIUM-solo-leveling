@@ -3,6 +3,7 @@ package com.aetherium.sololeveling.gems;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.entity.Player;
 
 import java.util.Objects;
 import java.util.OptionalInt;
@@ -28,6 +29,7 @@ public final class GemMobDeathListener implements Listener {
     @EventHandler
     public void onMobDeath(EntityDeathEvent event) {
         var mob = event.getEntity();
+        if (mob instanceof Player) return;
         OptionalInt mobLevel = mobLevels.getLevel(mob);
         if (mobLevel.isEmpty()) return;
 
