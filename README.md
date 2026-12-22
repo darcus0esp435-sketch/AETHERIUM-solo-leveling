@@ -64,6 +64,9 @@ plugin.getGemDropService().drop(mob.getLocation(), mobLevel, gemInstance);
 
 La gema no puede superar al mob por más de tres niveles. Las probabilidades de drop, distribución de tipos y distribución de niveles siguen pendientes de balance y no se activan con porcentajes inventados.
 
+El motor de tiradas está disponible para el sistema de mobs mediante `getGemDropRollService().roll(mobLevel, profile, bonusFactory)`. Cada `GemDropProfile` exige que se definan expresamente la probabilidad de caída, los pesos de los diez tipos y los pesos de los desplazamientos de nivel. No incluye una tabla predeterminada. El perfil permite que los mobs de nivel superior tengan una probabilidad de drop mayor, configurando perfiles adecuados por nivel o especie. La fábrica de bonificaciones también se inyecta, para no inventar atributos ni rarezas.
+
+
 ## Compilar
 
 Se requiere JDK 21 y Gradle instalado:
