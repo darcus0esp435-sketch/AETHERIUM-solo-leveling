@@ -9,12 +9,14 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
-/** Comandos iniciales para administrar las cinco ranuras de gemas. */
+/** Comandos de equipamiento, consulta y fusión real de gemas. */
 public final class GemCommand implements CommandExecutor, TabCompleter {
     private final GemLoadoutService loadout;
+    private final GemInventoryFusionService fusion;
 
-    public GemCommand(GemLoadoutService loadout) {
+    public GemCommand(GemLoadoutService loadout, GemInventoryFusionService fusion) {
         this.loadout = loadout;
+        this.fusion = fusion;
     }
 
     @Override
@@ -28,19 +30,36 @@ public final class GemCommand implements CommandExecutor, TabCompleter {
             for (int i = 0; i < GemLoadoutService.SLOT_COUNT; i++) {
                 final int slot = i;
                 String description = loadout.getSlotItem(player, i)
-                        .flatMap(loadoutItem -> loadoutItem.hasItemMeta()
-                                ? java.util.Optional.ofNullable(loadoutItem.getItemMeta().getDisplayName())
+                        .flatMap(item -> item.hasItemMeta()
+                                ? java.util.Optional.ofNullable(item.getItemMeta().getDisplayName())
                                 : java.util.Optional.empty())
                         .orElse(ChatColor.GRAY + "Vacía");
                 player.sendMessage(ChatColor.GOLD + "Ranura " + (slot + 1) + ": " + description);
             }
             player.sendMessage(ChatColor.GRAY + "Usa /gemas equipar <1-5> con una gema en la mano.");
             player.sendMessage(ChatColor.GRAY + "Usa /gemas quitar <1-5> para recuperar una gema.");
+            player.sendMessage(ChatColor.GRAY + "Usa /gemas fusionar para combinar cinco gemas del inventario.");
+            return true;
+        }
+
+        if (args[0].equalsIgnoreCase("fusionar") && args.length == 1) {
+            GemInventoryFusionService.Result result = fusion.fuseFromInventory(player);
+            switch (result) {
+                case SUCCESS, FAILURE -> { /* El servicio ya mostró el anuncio narrativo. */ }
+                case NOT_ENOUGH -> player.sendMessage(ChatColor.RED
+                        + "Necesitas cinco gemas compatibles del mismo nivel, cada una en una unidad.");
+                case NO_RATE -> player.sendMessage(ChatColor.RED
+                        + "La probabilidad de fusión para ese nivel todavía no está configurada.");
+                case INVALID_BONUS_TABLE -> player.sendMessage(ChatColor.RED
+                        + "Falta una tabla de bonificaciones para el nivel resultante; no se consumió ninguna gema.");
+                case DUPLICATE_ID -> player.sendMessage(ChatColor.RED
+                        + "Se detectó una identidad duplicada; no se consumió ninguna gema.");
+            }
             return true;
         }
 
         if (args.length != 2) {
-            player.sendMessage(ChatColor.RED + "Uso: /gemas <ver|equipar|quitar> <1-5>");
+            player.sendMessage(ChatColor.RED + "Uso: /gemas <ver|equipar|quitar|fusionar> [1-5]");
             return true;
         }
 
@@ -61,7 +80,7 @@ public final class GemCommand implements CommandExecutor, TabCompleter {
                 case STACK_NOT_ALLOWED -> player.sendMessage(ChatColor.RED + "Las gemas con identidad única deben equiparse de una en una.");
                 case SLOT_OCCUPIED -> player.sendMessage(ChatColor.RED + "Esa ranura ya está ocupada. Retira primero su gema.");
                 case DUPLICATE_TYPE -> player.sendMessage(ChatColor.RED + "No puedes equipar dos gemas del mismo tipo.");
-                case DUPLICATE_INSTANCE -> player.sendMessage(ChatColor.RED + "Esa gema ya está equipada.");
+                case DUPLICATE_INSTANCE -> player.sendMessage(ChatColor.RED + "Esa gema ya está equipada o duplicada.");
                 default -> player.sendMessage(ChatColor.RED + "No se pudo equipar la gema.");
             }
             return true;
@@ -77,13 +96,13 @@ public final class GemCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        player.sendMessage(ChatColor.RED + "Uso: /gemas <ver|equipar|quitar> <1-5>");
+        player.sendMessage(ChatColor.RED + "Uso: /gemas <ver|equipar|quitar|fusionar> [1-5]");
         return true;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (args.length == 1) return List.of("ver", "equipar", "quitar");
+        if (args.length == 1) return List.of("ver", "equipar", "quitar", "fusionar");
         if (args.length == 2 && (args[0].equalsIgnoreCase("equipar") || args[0].equalsIgnoreCase("quitar"))) {
             return List.of("1", "2", "3", "4", "5");
         }

@@ -7,6 +7,6 @@ description: Sistema de gemas, evolución y creación de AETHERIUM.
 
 commands:
   gemas:
-    description: Administra tus cinco ranuras de gemas AETHERIUM.
-    usage: /gemas <ver|equipar|quitar> [1-5]
+    description: Administra, equipa y fusiona gemas AETHERIUM.
+    usage: /gemas <ver|equipar|quitar|fusionar> [1-5]
     aliases: [gems]

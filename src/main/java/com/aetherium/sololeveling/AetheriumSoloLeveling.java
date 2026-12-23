@@ -1,28 +1,11 @@
 package com.aetherium.sololeveling;
 
-import com.aetherium.sololeveling.gems.GemAnnouncementService;
-import com.aetherium.sololeveling.gems.GemBonusConfigLoader;
-import com.aetherium.sololeveling.gems.GemBonusProfileRegistry;
-import com.aetherium.sololeveling.gems.GemBonusRollService;
-import com.aetherium.sololeveling.gems.GemFusionService;
-import com.aetherium.sololeveling.gems.GemItemService;
-import com.aetherium.sololeveling.gems.GemLoadoutService;
-import com.aetherium.sololeveling.gems.GemAttributeService;
-import com.aetherium.sololeveling.gems.GemAttributeListener;
-import com.aetherium.sololeveling.gems.GemCommand;
-import com.aetherium.sololeveling.gems.GemDropService;
-import com.aetherium.sololeveling.gems.GemDropRollService;
-import com.aetherium.sololeveling.gems.GemDropProfileRegistry;
-import com.aetherium.sololeveling.gems.GemDropConfigLoader;
-import com.aetherium.sololeveling.gems.GemMobDeathListener;
-import com.aetherium.sololeveling.gems.GemPickupListener;
-import com.aetherium.sololeveling.gems.MobLevelService;
+import com.aetherium.sololeveling.gems.*;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.random.RandomGenerator;
 
 public final class AetheriumSoloLeveling extends JavaPlugin {
-
     private static AetheriumSoloLeveling instance;
     private GemAnnouncementService gemAnnouncementService;
     private GemFusionService gemFusionService;
@@ -35,10 +18,13 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
     private GemDropProfileRegistry gemDropProfileRegistry;
     private GemBonusRollService gemBonusRollService;
     private GemBonusProfileRegistry gemBonusProfileRegistry;
+    private GemIdentityRegistry gemIdentityRegistry;
+    private GemInventoryFusionService gemInventoryFusionService;
 
     @Override
     public void onEnable() {
         instance = this;
+        saveDefaultConfig();
 
         this.gemAnnouncementService = new GemAnnouncementService();
         this.gemFusionService = new GemFusionService(RandomGenerator.getDefault());
@@ -51,7 +37,10 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         this.gemDropProfileRegistry = new GemDropProfileRegistry();
         this.gemBonusRollService = new GemBonusRollService(RandomGenerator.getDefault());
         this.gemBonusProfileRegistry = new GemBonusProfileRegistry();
-        saveDefaultConfig();
+        this.gemIdentityRegistry = new GemIdentityRegistry(this);
+        this.gemInventoryFusionService = new GemInventoryFusionService(this, gemItemService,
+                gemFusionService, gemBonusRollService, gemBonusProfileRegistry,
+                gemIdentityRegistry, RandomGenerator.getDefault());
 
         int loadedBonusProfiles = new GemBonusConfigLoader(this).loadInto(gemBonusProfileRegistry);
         int loadedDropProfiles = new GemDropConfigLoader(this).loadInto(
@@ -61,12 +50,14 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(
                 new GemAttributeListener(this, gemLoadoutService, gemAttributeService), this);
+        getServer().getPluginManager().registerEvents(
+                new GemIdentityListener(this, gemItemService, gemIdentityRegistry, gemLoadoutService), this);
         getServer().getPluginManager().registerEvents(new GemMobDeathListener(
                 mobLevelService, gemDropProfileRegistry, gemDropRollService, gemDropService), this);
         getServer().getPluginManager().registerEvents(
                 new GemPickupListener(gemItemService, gemAnnouncementService), this);
 
-        GemCommand gemCommand = new GemCommand(gemLoadoutService);
+        GemCommand gemCommand = new GemCommand(gemLoadoutService, gemInventoryFusionService);
         if (getCommand("gemas") != null) {
             getCommand("gemas").setExecutor(gemCommand);
             getCommand("gemas").setTabCompleter(gemCommand);
@@ -75,13 +66,15 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         }
 
         getLogger().info("AETHERIUM Solo Leveling iniciado.");
-        getLogger().info("Servicios del sistema de gemas cargados.");
+        getLogger().info("Motor de atributos, registro de identidad y fusión de inventario cargados.");
     }
 
     @Override
     public void onDisable() {
         getLogger().info("AETHERIUM Solo Leveling detenido.");
         if (gemAttributeService != null) getServer().getOnlinePlayers().forEach(gemAttributeService::clear);
+        if (gemDropProfileRegistry != null) gemDropProfileRegistry.clear();
+        if (gemBonusProfileRegistry != null) gemBonusProfileRegistry.clear();
         gemAnnouncementService = null;
         gemFusionService = null;
         gemItemService = null;
@@ -91,10 +84,10 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         mobLevelService = null;
         gemDropRollService = null;
         gemBonusRollService = null;
-        if (gemDropProfileRegistry != null) gemDropProfileRegistry.clear();
-        if (gemBonusProfileRegistry != null) gemBonusProfileRegistry.clear();
         gemDropProfileRegistry = null;
         gemBonusProfileRegistry = null;
+        gemIdentityRegistry = null;
+        gemInventoryFusionService = null;
         if (instance == this) instance = null;
     }
 
@@ -110,4 +103,6 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
     public GemDropProfileRegistry getGemDropProfileRegistry() { return gemDropProfileRegistry; }
     public GemBonusRollService getGemBonusRollService() { return gemBonusRollService; }
     public GemBonusProfileRegistry getGemBonusProfileRegistry() { return gemBonusProfileRegistry; }
+    public GemIdentityRegistry getGemIdentityRegistry() { return gemIdentityRegistry; }
+    public GemInventoryFusionService getGemInventoryFusionService() { return gemInventoryFusionService; }
 }

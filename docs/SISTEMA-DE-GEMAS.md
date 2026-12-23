@@ -396,3 +396,14 @@ No inventar estos parámetros; deben acordarse y balancearse:
 - El sistema de equipamiento comprueba UUID repetidos en los inventarios y ranuras equipadas de los jugadores conectados, y descarta identidades/tipos duplicados al reconstruir el loadout.
 - Límite conocido: esta protección no sustituye un registro global persistente de identidades para todos los contenedores, entidades de objetos y chunks descargados.
 - Los atributos personalizados (maná, magia, resistencias especiales y regeneración propia de AETHERIUM) quedan pendientes de integración con sus sistemas correspondientes.
+
+## 12. Implementación técnica — versión 0.4.0
+
+- Se añade un registro persistente `gem-identities.yml` que asocia UUID de gema con el propietario que la tiene. Se valida al entrar, recoger, soltar y fusionar. Una copia detectada entre jugadores se anula; al soltar el objeto se libera la identidad para permitir intercambios normales.
+- Se conecta `/gemas fusionar` al inventario Bukkit. El servicio selecciona cinco objetos individuales compatibles, verifica las identidades y la tasa configurada, vuelve a validar los slots y solo entonces consume materiales.
+- Etapa Tradicional (materiales de nivel 1–49): cinco gemas del mismo nivel y tipo. Desde nivel 50: cinco del mismo nivel, tipos mezclables y resultado ponderado por cantidad de cada tipo.
+- Éxito: consume las cinco y entrega una gema del siguiente nivel. Fallo: consume cuatro y conserva una.
+- La única tasa activa predeterminada es nivel 1 -> 2 al 100%, que ya estaba confirmada. Los demás niveles no permiten fusionar hasta que se configure su tasa.
+- Para crear niveles 101+, la tabla de bonificaciones del nivel resultante debe existir antes de consumir materiales.
+- El catalizador VIP y el coste en AC no están conectados todavía: no se definió cómo se identifica/consume el catalizador ni la fórmula de coste.
+- Límite de la protección: el registro persistente cubre inventarios de jugadores, objetos recogidos y fusión; aún no escanea todos los contenedores ni transferencias de plugins externos.

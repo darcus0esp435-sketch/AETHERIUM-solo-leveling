@@ -86,6 +86,12 @@ public final class GemLoadoutService {
         return List.copyOf(gems);
     }
 
+    public void clearInvalidSlot(Player player, int zeroBasedIndex) {
+        if (zeroBasedIndex < 0 || zeroBasedIndex >= SLOT_COUNT) return;
+        player.getPersistentDataContainer().remove(slotKeys[zeroBasedIndex]);
+        attributes.refresh(player, getEquipped(player));
+    }
+
     public Optional<ItemStack> getSlotItem(Player player, int zeroBasedIndex) {
         if (zeroBasedIndex < 0 || zeroBasedIndex >= SLOT_COUNT) {
             throw new IllegalArgumentException("Índice de ranura fuera de rango");

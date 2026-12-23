@@ -1,58 +1,26 @@
-# AETHERIUM Solo Leveling — configuración de drops, bonificaciones y atributos.
-# Los pesos son relativos; no son porcentajes. No se activan perfiles por defecto.
+# AETHERIUM Solo Leveling — configuración de drops, bonificaciones, atributos y fusión.
+# Los pesos son relativos; no son porcentajes. No se activan perfiles de drop por defecto.
 
 gem-drops:
   profiles: []
-  # Ejemplo (sin valores activos ni tasas inventadas):
-  # profiles:
-  #   - entity: ZOMBIE
-  #     min-mob-level: 1
-  #     max-mob-level: 50
-  #     drop-chance: 0.0
-  #     type-weights:
-  #       BLOOD_RUBY: 1.0
-  #       VITAL_EMERALD: 1.0
-  #     level-offset-weights:
-  #       -1: 1.0
-  #        0: 1.0
-  #        1: 1.0
 
 # Las gemas 1–100 no tienen bonus secundario.
 # Desde nivel 101, toda gema requiere una tabla que cubra su nivel.
 # Los nombres de atributo, pesos y rangos deben ser definidos por el administrador.
 gem-bonuses:
   profiles: []
-  # Ejemplo estructural, deliberadamente comentado:
-  # profiles:
-  #   - min-gem-level: 101
-  #     max-gem-level: 150
-  #     attribute-weights:
-  #       ATRIBUTO_CONFIGURADO: 1.0
-  #     rarity-weights:
-  #       COMMON: 1.0
-  #     percentage-ranges:
-  #       COMMON:
-  #         min: 1
-  #         max: 10
 
 # Motor real de atributos. Los apartados vacíos mantienen el balance desactivado.
-# Para activar un efecto, asigna una clave de atributo de Minecraft y define su tope
-# acumulado en porcentaje. Ejemplo estructural (NO es balance oficial):
-#
-# gem-effects:
-#   primary:
-#     BLOOD_RUBY: attack_damage
-#     VITAL_EMERALD: max_health
-#   secondary:
-#     fuerza: attack_damage
-#     vitalidad: max_health
-#   caps:
-#     ATTACK_DAMAGE: 25.0
-#     MAX_HEALTH: 30.0
-#
-# Los efectos que no tengan mapeo o un tope positivo no se aplican.
-# Resistencias mágicas/físicas, maná y efectos especiales requieren sistemas compatibles.
+# Los efectos sin mapeo y tope positivo no se aplican.
 gem-effects:
   primary: {}
   secondary: {}
   caps: {}
+
+# Probabilidad base por NIVEL DE LOS CINCO MATERIALES.
+# La única tasa confirmada en el diseño es nivel 1 -> nivel 2: 100%.
+# Las demás tasas permanecen sin configurar hasta que se apruebe su balance.
+# Valor expresado entre 0.0 y 1.0.
+gem-fusion:
+  base-chance-by-level:
+    "1": 1.0
