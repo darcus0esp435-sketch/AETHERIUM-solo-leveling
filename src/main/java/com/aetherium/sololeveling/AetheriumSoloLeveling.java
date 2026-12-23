@@ -7,6 +7,8 @@ import com.aetherium.sololeveling.gems.GemBonusRollService;
 import com.aetherium.sololeveling.gems.GemFusionService;
 import com.aetherium.sololeveling.gems.GemItemService;
 import com.aetherium.sololeveling.gems.GemLoadoutService;
+import com.aetherium.sololeveling.gems.GemAttributeService;
+import com.aetherium.sololeveling.gems.GemAttributeListener;
 import com.aetherium.sololeveling.gems.GemCommand;
 import com.aetherium.sololeveling.gems.GemDropService;
 import com.aetherium.sololeveling.gems.GemDropRollService;
@@ -26,6 +28,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
     private GemFusionService gemFusionService;
     private GemItemService gemItemService;
     private GemLoadoutService gemLoadoutService;
+    private GemAttributeService gemAttributeService;
     private GemDropService gemDropService;
     private MobLevelService mobLevelService;
     private GemDropRollService gemDropRollService;
@@ -40,7 +43,8 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         this.gemAnnouncementService = new GemAnnouncementService();
         this.gemFusionService = new GemFusionService(RandomGenerator.getDefault());
         this.gemItemService = new GemItemService(this);
-        this.gemLoadoutService = new GemLoadoutService(this, gemItemService);
+        this.gemAttributeService = new GemAttributeService(this);
+        this.gemLoadoutService = new GemLoadoutService(this, gemItemService, gemAttributeService);
         this.gemDropService = new GemDropService(gemItemService, gemAnnouncementService);
         this.mobLevelService = new MobLevelService(this);
         this.gemDropRollService = new GemDropRollService(RandomGenerator.getDefault());
@@ -55,6 +59,8 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         getLogger().info("Tablas de bonificaciones cargadas: " + loadedBonusProfiles);
         getLogger().info("Perfiles de drops de gemas cargados: " + loadedDropProfiles);
 
+        getServer().getPluginManager().registerEvents(
+                new GemAttributeListener(this, gemLoadoutService, gemAttributeService), this);
         getServer().getPluginManager().registerEvents(new GemMobDeathListener(
                 mobLevelService, gemDropProfileRegistry, gemDropRollService, gemDropService), this);
         getServer().getPluginManager().registerEvents(
@@ -75,10 +81,12 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
     @Override
     public void onDisable() {
         getLogger().info("AETHERIUM Solo Leveling detenido.");
+        if (gemAttributeService != null) getServer().getOnlinePlayers().forEach(gemAttributeService::clear);
         gemAnnouncementService = null;
         gemFusionService = null;
         gemItemService = null;
         gemLoadoutService = null;
+        gemAttributeService = null;
         gemDropService = null;
         mobLevelService = null;
         gemDropRollService = null;
@@ -95,6 +103,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
     public GemFusionService getGemFusionService() { return gemFusionService; }
     public GemItemService getGemItemService() { return gemItemService; }
     public GemLoadoutService getGemLoadoutService() { return gemLoadoutService; }
+    public GemAttributeService getGemAttributeService() { return gemAttributeService; }
     public GemDropService getGemDropService() { return gemDropService; }
     public MobLevelService getMobLevelService() { return mobLevelService; }
     public GemDropRollService getGemDropRollService() { return gemDropRollService; }

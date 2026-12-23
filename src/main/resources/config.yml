@@ -1,4 +1,4 @@
-# AETHERIUM Solo Leveling — configuración de drops y bonificaciones.
+# AETHERIUM Solo Leveling — configuración de drops, bonificaciones y atributos.
 # Los pesos son relativos; no son porcentajes. No se activan perfiles por defecto.
 
 gem-drops:
@@ -19,7 +19,6 @@ gem-drops:
 
 # Las gemas 1–100 no tienen bonus secundario.
 # Desde nivel 101, toda gema requiere una tabla que cubra su nivel.
-# Cada bonus tira atributo, rareza y porcentaje de forma independiente.
 # Los nombres de atributo, pesos y rangos deben ser definidos por el administrador.
 gem-bonuses:
   profiles: []
@@ -35,3 +34,25 @@ gem-bonuses:
   #       COMMON:
   #         min: 1
   #         max: 10
+
+# Motor real de atributos. Los apartados vacíos mantienen el balance desactivado.
+# Para activar un efecto, asigna una clave de atributo de Minecraft y define su tope
+# acumulado en porcentaje. Ejemplo estructural (NO es balance oficial):
+#
+# gem-effects:
+#   primary:
+#     BLOOD_RUBY: attack_damage
+#     VITAL_EMERALD: max_health
+#   secondary:
+#     fuerza: attack_damage
+#     vitalidad: max_health
+#   caps:
+#     ATTACK_DAMAGE: 25.0
+#     MAX_HEALTH: 30.0
+#
+# Los efectos que no tengan mapeo o un tope positivo no se aplican.
+# Resistencias mágicas/físicas, maná y efectos especiales requieren sistemas compatibles.
+gem-effects:
+  primary: {}
+  secondary: {}
+  caps: {}

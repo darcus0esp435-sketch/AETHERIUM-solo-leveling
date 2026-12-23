@@ -4,11 +4,13 @@ Plugin de Minecraft para Paper 1.21, desarrollado desde una base nueva. El proye
 
 ## Estado del proyecto
 
+- Versión de desarrollo: **0.3.0** (motor de atributos configurable y validación de identidad entre jugadores conectados).
+
 - Plataforma: Paper API 1.21.
 - Lenguaje: Java 21.
 - Build: Gradle.
 - Clase principal: `com.aetherium.sololeveling.AetheriumSoloLeveling`.
-- Desarrollo actual: núcleo de gemas, cinco ranuras persistentes, comandos, fusión y publicación de drops en el mundo.
+- Desarrollo actual: núcleo de gemas, cinco ranuras persistentes, motor de atributos configurable, comandos, fusión y publicación de drops en el mundo.
 
 ## Sistemas planificados
 
@@ -19,7 +21,7 @@ Plugin de Minecraft para Paper 1.21, desarrollado desde una base nueva. El proye
 - Servicio de publicación de drops sin propietario ni protección de recogida; cualquier jugador puede recogerlos.
 - Avisos mundiales de hallazgos extraordinarios y anuncios especiales al recoger gemas excepcionales.
 - Fusión de cinco gemas, catalizador VIP y conservación de la gema de menor nivel en caso de fallo.
-- Persistencia de objetos y desbloqueos, protección contra duplicación y validación del lado servidor.
+- Persistencia de objetos y desbloqueos, protección de identidad en operaciones de equipamiento y validación del lado servidor.
 
 ## Reglas aprobadas y pendientes
 
@@ -129,3 +131,14 @@ docs/
 2. Los objetos de gema deben identificarse con metadatos persistentes, no solo por su nombre o lore.
 3. Las operaciones de fusión deben ser atómicas: validar primero, consumir después.
 4. No declarar una compilación correcta sin ejecutar y verificar el build.
+
+
+## Motor de atributos (0.3.0)
+
+Las cinco ranuras ahora actualizan modificadores reales de atributos del jugador al equipar, retirar, entrar al servidor o reaparecer. El motor suma las contribuciones principales y secundarias por atributo y aplica el tope configurado.
+
+Por seguridad de balance, `gem-effects.primary`, `gem-effects.secondary` y `gem-effects.caps` comienzan vacíos: un atributo no produce efecto hasta que el administrador defina su mapeo y un tope positivo. La fórmula principal sigue siendo nivel × 0,50%; el tope se expresa como porcentaje acumulado. No se asignan valores predeterminados.
+
+La API de atributos vanilla no representa por sí sola maná, daño mágico, resistencia física/mágica o regeneración personalizada. Esos efectos requieren integración con el sistema que los implemente; no se simulan con atributos incorrectos.
+
+La validación de identidad impide equipar una copia cuando detecta el mismo UUID repetido entre inventarios y ranuras equipadas de jugadores conectados. Esto es una defensa en tiempo real, no todavía un registro global persistente que inspeccione cofres, contenedores y chunks descargados.

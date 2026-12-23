@@ -10,8 +10,12 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import org.bukkit.Bukkit;
 
-/** Cinco ranuras persistentes de gemas por jugador; no aplica todavía atributos de combate. */
+/** Cinco ranuras persistentes con aplicación de atributos y control de identidad en jugadores conectados. */
 public final class GemLoadoutService {
     public static final int SLOT_COUNT = 5;
 
@@ -22,9 +26,11 @@ public final class GemLoadoutService {
 
     private final NamespacedKey[] slotKeys = new NamespacedKey[SLOT_COUNT];
     private final GemItemService gemItems;
+    private final GemAttributeService attributes;
 
-    public GemLoadoutService(JavaPlugin plugin, GemItemService gemItems) {
+    public GemLoadoutService(JavaPlugin plugin, GemItemService gemItems, GemAttributeService attributes) {
         this.gemItems = gemItems;
+        this.attributes = attributes;
         for (int i = 0; i < SLOT_COUNT; i++) {
             slotKeys[i] = new NamespacedKey(plugin, "player_gem_slot_" + (i + 1));
         }
@@ -39,7 +45,7 @@ public final class GemLoadoutService {
 
         GemInstance candidate = parsed.get();
         List<GemInstance> equipped = getEquipped(player);
-        if (equipped.stream().anyMatch(g -> g.id().equals(candidate.id()))) {
+        if (countOnlineOccurrences(candidate.id()) > 1 || equipped.stream().anyMatch(g -> g.id().equals(candidate.id()))) {
             return Result.DUPLICATE_INSTANCE;
         }
         if (equipped.stream().anyMatch(g -> g.data().type() == candidate.data().type())) {
@@ -50,6 +56,7 @@ public final class GemLoadoutService {
         String encoded = Base64.getEncoder().encodeToString(hand.serializeAsBytes());
         player.getPersistentDataContainer().set(slotKeys[index], PersistentDataType.STRING, encoded);
         player.getInventory().setItemInMainHand(null);
+        attributes.refresh(player, getEquipped(player));
         player.updateInventory();
         return Result.EQUIPPED;
     }
@@ -62,14 +69,19 @@ public final class GemLoadoutService {
         player.getPersistentDataContainer().remove(slotKeys[index]);
         var leftovers = player.getInventory().addItem(stored.get());
         leftovers.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
+        attributes.refresh(player, getEquipped(player));
         player.updateInventory();
         return Result.UNEQUIPPED;
     }
 
     public List<GemInstance> getEquipped(Player player) {
         List<GemInstance> gems = new ArrayList<>();
+        Set<UUID> seenIds = new HashSet<>();
+        Set<GemType> seenTypes = new HashSet<>();
         for (int i = 0; i < SLOT_COUNT; i++) {
-            getSlotItem(player, i).flatMap(gemItems::readGem).ifPresent(gems::add);
+            getSlotItem(player, i).flatMap(gemItems::readGem).ifPresent(gem -> {
+                if (seenIds.add(gem.id()) && seenTypes.add(gem.data().type())) gems.add(gem);
+            });
         }
         return List.copyOf(gems);
     }
@@ -85,6 +97,21 @@ public final class GemLoadoutService {
         } catch (IllegalArgumentException ex) {
             return Optional.empty();
         }
+    }
+
+    /** Counts copies in connected player inventories and equipped slots. */
+    private int countOnlineOccurrences(UUID id) {
+        int count = 0;
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            for (ItemStack item : online.getInventory().getContents()) {
+                if (gemItems.readGem(item).map(gem -> gem.id().equals(id)).orElse(false)) count++;
+            }
+            for (int slot = 0; slot < SLOT_COUNT; slot++) {
+                if (getSlotItem(online, slot).flatMap(gemItems::readGem)
+                        .map(gem -> gem.id().equals(id)).orElse(false)) count++;
+            }
+        }
+        return count;
     }
 
     private int checkedIndex(int slotNumber) {

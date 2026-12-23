@@ -386,3 +386,13 @@ No inventar estos parámetros; deben acordarse y balancearse:
 
 ---
 **Estado:** diseño consolidado según decisiones aprobadas por el usuario. Pendiente de integración en el código fuente del proyecto.
+
+
+## 11. Implementación técnica — versión 0.3.0
+
+- Se incorpora `GemAttributeService`: suma bonificaciones principales y secundarias por atributo, limita el total mediante `gem-effects.caps` y aplica un único modificador identificable del plugin.
+- El motor se actualiza al equipar o retirar gemas y al entrar/reaparecer el jugador.
+- Los mapeos y topes están vacíos de forma predeterminada. No se activa un balance inventado.
+- El sistema de equipamiento comprueba UUID repetidos en los inventarios y ranuras equipadas de los jugadores conectados, y descarta identidades/tipos duplicados al reconstruir el loadout.
+- Límite conocido: esta protección no sustituye un registro global persistente de identidades para todos los contenedores, entidades de objetos y chunks descargados.
+- Los atributos personalizados (maná, magia, resistencias especiales y regeneración propia de AETHERIUM) quedan pendientes de integración con sus sistemas correspondientes.
