@@ -1,0 +1,18 @@
+4:import com.aetherium.moblevels.api.events.MobKilledByPlayerEvent;
+5-import com.aetherium.moblevels.data.MobProfile;
+6-import com.aetherium.moblevels.data.MobRank;
+7-import com.aetherium.moblevels.managers.LevelManager;
+8-import com.aetherium.moblevels.managers.StatManager;
+9-import org.bukkit.entity.EntityType;
+10-import org.bukkit.entity.LivingEntity;
+11-import org.jetbrains.annotations.NotNull;
+12-import org.jetbrains.annotations.Nullable;
+--
+143:     * {@link com.aetherium.moblevels.api.events.MobKilledByPlayerEvent}
+144-     * to grant player XP using getEffectiveXpMultiplier().
+145-     */
+146:    public static Class<MobKilledByPlayerEvent> getKillBridgeEventClass() {
+147:        return MobKilledByPlayerEvent.class;
+148-    }
+149-
+150-}

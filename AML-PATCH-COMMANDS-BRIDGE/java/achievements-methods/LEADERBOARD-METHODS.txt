@@ -1,0 +1,24 @@
+337:    public List<PlayerStats> getTopByTotalDamage(int limit) {
+338-        return statsCache.values().stream()
+339-                .sorted(Comparator.comparingDouble(PlayerStats::getTotalDamage).reversed())
+340-                .limit(Math.max(1, limit))
+341-                .toList();
+342-    }
+343-
+344-    @NotNull
+345:    public List<PlayerStats> getTopByTotalKills(int limit) {
+346-        return statsCache.values().stream()
+347-                .sorted(Comparator.comparingInt(PlayerStats::getTotalKills).reversed())
+348-                .limit(Math.max(1, limit))
+349-                .toList();
+350-    }
+351-
+352-    @NotNull
+353:    public List<Achievement> getAchievementsSorted() {
+354-        List<Achievement> list = new ArrayList<>(achievements.values());
+355-        list.sort(Comparator.comparingInt(Achievement::getPriority).thenComparing(Achievement::getId));
+356-        return list;
+357-    }
+358-
+359-
+360-}
