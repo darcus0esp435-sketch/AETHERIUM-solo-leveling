@@ -3,4 +3,5 @@ version: '${version}'
 main: com.aetherium.sololeveling.AetheriumSoloLeveling
 api-version: '1.21'
 author: AETHERIUM
-description: Sistema de gemas, evolución y creación de AETHERIUM.
+description: Sistema de gemas y progresión de AETHERIUM con puente de mobs nivelados.
+softdepend: [AETHERIUM-MOB-LEVELS]

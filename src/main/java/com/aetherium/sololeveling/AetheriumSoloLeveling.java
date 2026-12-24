@@ -1,6 +1,7 @@
 package com.aetherium.sololeveling;
 
 import com.aetherium.sololeveling.gems.GemItemService;
+import com.aetherium.sololeveling.integration.MobLevelsBridge;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class AetheriumSoloLeveling extends JavaPlugin {
@@ -12,6 +13,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
     public void onEnable() {
         instance = this;
         gemItemService = new GemItemService(this);
+        new MobLevelsBridge(this).register();
         getLogger().info("AETHERIUM Solo Leveling iniciado.");
         getLogger().info("Registro de gemas y servicio de objetos preparados.");
     }
