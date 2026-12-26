@@ -1,0 +1,3 @@
+package com.aetherium.sololeveling.listeners;
+import com.aetherium.sololeveling.equip.LoadoutStorage;import com.aetherium.sololeveling.stats.GemStatApplier;import org.bukkit.event.*;import org.bukkit.event.player.*;
+public final class GemPlayerListener implements Listener {private final LoadoutStorage storage;private final GemStatApplier stats;public GemPlayerListener(LoadoutStorage s,GemStatApplier a){storage=s;stats=a;}@EventHandler public void join(PlayerJoinEvent e){var p=e.getPlayer();stats.apply(p,storage.get(p.getUniqueId()));}@EventHandler public void quit(PlayerQuitEvent e){stats.clear(e.getPlayer());storage.saveAll();}}
