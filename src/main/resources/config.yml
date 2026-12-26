@@ -1,0 +1,16 @@
+drops:
+  enabled: true
+  base-chance: 0.02
+  max-chance: 0.35
+  rank-multipliers:
+    NORMAL: 1.0
+    ELITE: 1.3
+    CHAMPION: 1.7
+    BOSS: 2.2
+    WORLD_BOSS: 3.0
+  gem-level:
+    min: 1
+    bonus-plus-1: 0.08
+    bonus-plus-2: 0.03
+    bonus-plus-3: 0.01
+  broadcast-extraordinary: true
