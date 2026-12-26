@@ -1,35 +1,6 @@
 package com.aetherium.sololeveling;
-
-import com.aetherium.sololeveling.gems.GemItemService;
-import org.bukkit.plugin.java.JavaPlugin;
-
-public final class AetheriumSoloLeveling extends JavaPlugin {
-
-    private static AetheriumSoloLeveling instance;
-    private GemItemService gemItemService;
-
-    @Override
-    public void onEnable() {
-        instance = this;
-        gemItemService = new GemItemService(this);
-        getLogger().info("AETHERIUM Solo Leveling iniciado.");
-        getLogger().info("Registro de gemas y servicio de objetos preparados.");
-    }
-
-    @Override
-    public void onDisable() {
-        getLogger().info("AETHERIUM Solo Leveling detenido.");
-        gemItemService = null;
-        if (instance == this) {
-            instance = null;
-        }
-    }
-
-    public static AetheriumSoloLeveling getInstance() {
-        return instance;
-    }
-
-    public GemItemService getGemItemService() {
-        return gemItemService;
-    }
-}
+import com.aetherium.sololeveling.bridge.MobLevelsBridge;import com.aetherium.sololeveling.commands.*;import com.aetherium.sololeveling.drops.GemDropService;import com.aetherium.sololeveling.equip.LoadoutStorage;import com.aetherium.sololeveling.fusion.*;import com.aetherium.sololeveling.gems.GemItemService;import com.aetherium.sololeveling.listeners.*;import com.aetherium.sololeveling.stats.GemStatApplier;import org.bukkit.command.PluginCommand;import org.bukkit.plugin.java.JavaPlugin;
+public final class AetheriumSoloLeveling extends JavaPlugin {private static AetheriumSoloLeveling instance;private GemItemService gems;private LoadoutStorage loadouts;private GemStatApplier stats;
+ @Override public void onEnable(){instance=this;saveDefaultConfig();gems=new GemItemService(this);loadouts=new LoadoutStorage(this);stats=new GemStatApplier();StageProgress stages=new StageProgress(this);FusionService fusion=new FusionService(this,gems,stages);MobLevelsBridge bridge=new MobLevelsBridge();GemDropService drops=new GemDropService(this,gems,bridge);register("gem",new GemCommand(gems,loadouts,stats));register("fuse",new FuseCommand(fusion,gems));getServer().getPluginManager().registerEvents(new GemDropListener(drops),this);getServer().getPluginManager().registerEvents(new GemPlayerListener(loadouts,stats),this);getLogger().info("AETHERIUM Solo Leveling 0.2.1 iniciado. MOB-LEVELS bridge: "+(bridge.isPresent()?"ON":"OFF (fallback nivel 1)"));}
+ private void register(String n,CommandExecutor e){PluginCommand c=getCommand(n);if(c==null){getLogger().severe("Comando /"+n+" no declarado en plugin.yml");return;}c.setExecutor(e);}
+ @Override public void onDisable(){if(loadouts!=null)loadouts.saveAll();if(instance==this)instance=null;getLogger().info("AETHERIUM Solo Leveling detenido.");}public static AetheriumSoloLeveling getInstance(){return instance;}public GemItemService getGemItemService(){return gems;}}
