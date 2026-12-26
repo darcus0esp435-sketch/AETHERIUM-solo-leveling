@@ -1,64 +1,14 @@
 package com.aetherium.sololeveling.gems;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Optional;
-
-/**
- * In-memory validation model for the five equipped gem slots.
- * Player persistence and inventory UI will be connected in a later module.
- */
+import java.util.*;
 public final class GemLoadout {
-    public static final int SLOT_COUNT = 5;
-
-    private final GemData[] slots = new GemData[SLOT_COUNT];
-
-    public boolean equip(int slot, GemData gem) {
-        if (slot < 0 || slot >= SLOT_COUNT || gem == null) {
-            return false;
-        }
-
-        for (int index = 0; index < SLOT_COUNT; index++) {
-            if (index != slot && slots[index] != null && slots[index].type() == gem.type()) {
-                return false;
-            }
-        }
-
-        slots[slot] = gem;
-        return true;
-    }
-
-    public Optional<GemData> remove(int slot) {
-        if (slot < 0 || slot >= SLOT_COUNT) {
-            return Optional.empty();
-        }
-        GemData previous = slots[slot];
-        slots[slot] = null;
-        return Optional.ofNullable(previous);
-    }
-
-    public Optional<GemData> get(int slot) {
-        if (slot < 0 || slot >= SLOT_COUNT) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(slots[slot]);
-    }
-
-    public List<GemData> equippedGems() {
-        return Collections.unmodifiableList(
-                Arrays.stream(slots).filter(gem -> gem != null).toList()
-        );
-    }
-
-    public boolean hasDuplicateTypes() {
-        EnumSet<GemType> seen = EnumSet.noneOf(GemType.class);
-        for (GemData gem : slots) {
-            if (gem != null && !seen.add(gem.type())) {
-                return true;
-            }
-        }
-        return false;
-    }
+ public static final int SLOT_COUNT=5;private final GemData[] slots=new GemData[SLOT_COUNT];
+ public boolean equip(int s,GemData g){if(!valid(s)||g==null||!canEquip(g.type()))return false;slots[s]=g;return true;}
+ public Optional<GemData> remove(int s){if(!valid(s))return Optional.empty();GemData g=slots[s];slots[s]=null;return Optional.ofNullable(g);}
+ public Optional<GemData> get(int s){return valid(s)?Optional.ofNullable(slots[s]):Optional.empty();}
+ public GemData getSlot(int s){return valid(s)?slots[s]:null;}public void setSlot(int s,GemData g){if(valid(s))slots[s]=g;}
+ public boolean canEquip(GemType t){if(t==null||firstEmptySlot()<0)return false;for(GemData g:slots)if(g!=null&&g.type()==t)return false;return true;}
+ public int firstEmptySlot(){for(int i=0;i<SLOT_COUNT;i++)if(slots[i]==null)return i;return -1;}
+ public List<GemData> equippedGems(){return Arrays.stream(slots).filter(Objects::nonNull).toList();}
+ public boolean hasDuplicateTypes(){Set<GemType>s=EnumSet.noneOf(GemType.class);for(GemData g:slots)if(g!=null&&!s.add(g.type()))return true;return false;}
+ private boolean valid(int s){return s>=0&&s<SLOT_COUNT;}
 }

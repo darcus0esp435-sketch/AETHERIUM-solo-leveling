@@ -3,4 +3,20 @@ version: '${version}'
 main: com.aetherium.sololeveling.AetheriumSoloLeveling
 api-version: '1.21'
 author: AETHERIUM
-description: Sistema de gemas, evolución y creación de AETHERIUM.
+description: Sistema de gemas, drops, equipamiento, estadísticas y fusión de AETHERIUM.
+softdepend: [AETHERIUM-MOB-LEVELS, AETHERIUM-ENTIDADES]
+commands:
+  gem:
+    description: Gestionar gemas equipadas
+    usage: /gem <equip|unequip|list|info>
+    aliases: [gema, gemas, asl]
+  fuse:
+    description: Fusionar cinco gemas iguales
+    usage: /fuse
+permissions:
+  aetherium.sololeveling.gem:
+    description: Usar el sistema de gemas
+    default: true
+  aetherium.sololeveling.admin:
+    description: Administración del sistema de gemas
+    default: op
