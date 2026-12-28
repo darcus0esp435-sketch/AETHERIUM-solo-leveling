@@ -54,10 +54,8 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
                 new GemAttributeListener(this, gemLoadoutService, gemAttributeService), this);
         getServer().getPluginManager().registerEvents(
                 new GemIdentityListener(this, gemItemService, gemIdentityRegistry, gemLoadoutService), this);
-        boolean hasExternalMobLevels = getServer().getPluginManager().isPluginEnabled("AETHERIUM-MOB-LEVELS");
-        if (hasExternalMobLevels) {
-            mobLevelsBridge = new MobLevelsBridge(this);
-            mobLevelsBridge.register();
+        mobLevelsBridge = new MobLevelsBridge(this);
+        if (mobLevelsBridge.register()) {
             getServer().getPluginManager().registerEvents(
                     new ExternalMobLevelDropListener(gemDropProfileRegistry, gemDropRollService, gemDropService), this);
         } else {
