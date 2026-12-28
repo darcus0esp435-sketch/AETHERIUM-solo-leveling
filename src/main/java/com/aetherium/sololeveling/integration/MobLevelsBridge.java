@@ -23,11 +23,11 @@ public final class MobLevelsBridge implements Listener {
     }
 
     @SuppressWarnings("unchecked")
-    public void register() {
+    public boolean register() {
         Plugin mobLevels = Bukkit.getPluginManager().getPlugin(PLUGIN_NAME);
         if (mobLevels == null || !mobLevels.isEnabled()) {
             plugin.getLogger().info("AETHERIUM-MOB-LEVELS no detectado; puente opcional inactivo.");
-            return;
+            return false;
         }
         try {
             Class<?> raw = Class.forName(EVENT_CLASS, true, mobLevels.getClass().getClassLoader());
@@ -35,8 +35,10 @@ public final class MobLevelsBridge implements Listener {
             Bukkit.getPluginManager().registerEvent(eventType, this, EventPriority.MONITOR,
                     (listener, event) -> relay(event), plugin, true);
             plugin.getLogger().info("Puente con AETHERIUM-MOB-LEVELS conectado.");
+            return true;
         } catch (ReflectiveOperationException | IllegalArgumentException exception) {
             plugin.getLogger().severe("No se pudo registrar el puente Mob Levels: " + exception.getMessage());
+            return false;
         }
     }
 
