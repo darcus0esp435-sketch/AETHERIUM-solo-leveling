@@ -19,7 +19,7 @@ public final class ExternalMobLevelDropListener implements Listener {
     @EventHandler
     public void onMobKilled(SoloLevelingMobKillEvent event) {
         int level = event.getMobLevel();
-        if (level < 1 || event.getMob().isDead()) return;
+        if (level < 1) return;
         profiles.find(event.getMob().getType(), level).ifPresent(rule ->
                 roller.roll(level, rule.profile(), rule.bonusFactory())
                         .ifPresent(gem -> drops.drop(event.getMob().getLocation(), level, gem)));
