@@ -1,6 +1,7 @@
 package com.aetherium.sololeveling;
 
 import com.aetherium.sololeveling.gems.*;
+import com.aetherium.sololeveling.integration.MobLevelsBridge;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.random.RandomGenerator;
@@ -20,6 +21,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
     private GemBonusProfileRegistry gemBonusProfileRegistry;
     private GemIdentityRegistry gemIdentityRegistry;
     private GemInventoryFusionService gemInventoryFusionService;
+    private MobLevelsBridge mobLevelsBridge;
 
     @Override
     public void onEnable() {
@@ -52,8 +54,14 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
                 new GemAttributeListener(this, gemLoadoutService, gemAttributeService), this);
         getServer().getPluginManager().registerEvents(
                 new GemIdentityListener(this, gemItemService, gemIdentityRegistry, gemLoadoutService), this);
-        getServer().getPluginManager().registerEvents(new GemMobDeathListener(
-                mobLevelService, gemDropProfileRegistry, gemDropRollService, gemDropService), this);
+        mobLevelsBridge = new MobLevelsBridge(this);
+        if (mobLevelsBridge.register()) {
+            getServer().getPluginManager().registerEvents(
+                    new ExternalMobLevelDropListener(gemDropProfileRegistry, gemDropRollService, gemDropService), this);
+        } else {
+            getServer().getPluginManager().registerEvents(new GemMobDeathListener(
+                    mobLevelService, gemDropProfileRegistry, gemDropRollService, gemDropService), this);
+        }
         getServer().getPluginManager().registerEvents(
                 new GemPickupListener(gemItemService, gemAnnouncementService), this);
 
@@ -88,6 +96,7 @@ public final class AetheriumSoloLeveling extends JavaPlugin {
         gemBonusProfileRegistry = null;
         gemIdentityRegistry = null;
         gemInventoryFusionService = null;
+        mobLevelsBridge = null;
         if (instance == this) instance = null;
     }
 

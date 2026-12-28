@@ -1,9 +1,10 @@
 name: AETHERIUM-SoloLeveling
 version: '${version}'
 main: com.aetherium.sololeveling.AetheriumSoloLeveling
-api-version: '1.21'
+api-version: '26.4.1'
 author: AETHERIUM
 description: Sistema de gemas, evolución y creación de AETHERIUM.
+softdepend: [AETHERIUM-MOB-LEVELS]
 
 commands:
   gemas:
