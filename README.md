@@ -1,6 +1,6 @@
 # AETHERIUM Solo Leveling
 
-Plugin independiente para Paper 1.21.x / Java 21.
+Plugin independiente para Paper 26.4.1 / Java 25.
 
 ## Estado inicial
 
@@ -11,7 +11,7 @@ Plugin independiente para Paper 1.21.x / Java 21.
 
 ## Compilar
 
-Requiere JDK 21 y Gradle 8.10 o compatible:
+Requiere JDK 25 y Gradle 8.10 o compatible:
 
 ```bash
 gradle build
